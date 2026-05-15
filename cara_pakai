@@ -1,0 +1,57 @@
+Di Microsoft Excel, fitur yang Anda maksud (yang di WPS Office disebut "Reading View" atau "Focus Mode") tidak tersedia sebagai tombol bawaan yang langsung aktif secara otomatis. Namun, Anda bisa membuat fitur tersebut sendiri dengan Conditional Formatting atau menggunakan VBA.
+
+Berikut adalah dua cara untuk mengaktifkannya:
+
+Cara 1: Menggunakan Conditional Formatting (Tanpa Coding)
+Cara ini paling aman dan tidak memerlukan file khusus, namun Anda harus menekan tombol F9 setiap kali pindah sel untuk memperbarui warnanya.
+
+Buka file Excel Anda.
+
+Tekan Ctrl + A untuk memilih seluruh lembar kerja.
+
+Pergi ke tab Home > Conditional Formatting > New Rule.
+
+Pilih "Use a formula to determine which cells to format".
+
+Masukkan rumus berikut:
+
+Excel
+=OR(CELL("col")=COLUMN(), CELL("row")=ROW())
+Klik tombol Format, pilih tab Fill, dan pilih warna sorotan yang Anda inginkan (misalnya kuning muda atau abu-abu). Klik OK.
+
+Catatan: Agar warna berpindah saat Anda mengklik sel baru, Anda harus menekan F9 (Calculate Now) pada keyboard.
+
+Cara 2: Menggunakan VBA (Otomatis & Persis Seperti WPS)
+Jika Anda ingin warna tersebut mengikuti kursor secara otomatis tanpa menekan F9, Anda bisa menggunakan skrip VBA sederhana. Karena Anda sudah terbiasa dengan Python dan skrip otomasi, cara ini pasti lebih cocok untuk Anda.
+
+Klik kanan pada nama Sheet di bagian bawah (misal: Sheet1).
+
+Pilih View Code.
+
+Tempelkan kode berikut ke dalam jendela putih yang muncul:
+
+VBA
+Private Sub Worksheet_SelectionChange(ByVal Target As Range)
+    ' Membersihkan warna sebelumnya agar tidak permanen
+    Cells.FormatConditions.Delete
+    
+    ' Membuat aturan baru untuk baris dan kolom yang aktif
+    With Target.EntireRow.FormatConditions.Add(Type:=xlExpression, Formula1:="=TRUE")
+        .Interior.Color = RGB(230, 240, 255) ' Warna biru muda untuk baris
+    End With
+    
+    With Target.EntireColumn.FormatConditions.Add(Type:=xlExpression, Formula1:="=TRUE")
+        .Interior.Color = RGB(230, 240, 255) ' Warna biru muda untuk kolom
+    End With
+End Sub
+Tutup jendela VBA dan kembali ke Excel. Sekarang, ke mana pun Anda mengklik, baris dan kolom akan otomatis tersorot warna biru muda.
+
+Perbedaan Penting:
+WPS Office: Fitur "Focus" hanyalah hamparan visual (overlay), tidak mengubah format asli sel.
+
+Excel (VBA): Skrip di atas secara teknis menambahkan Conditional Formatting sementara. Pastikan Anda menyimpan file dalam format .xlsm (Excel Macro-Enabled Workbook) agar fitur ini tetap berfungsi saat file dibuka kembali.
+
+Tips Tambahan untuk Proyek Anda
+Mengingat Anda sedang mengerjakan aplikasi Fixed Asset dengan MCP, fitur sorot otomatis ini akan sangat membantu saat Anda melakukan audit manual pada ribuan baris aset di Database_Fixed_Asset.xlsx agar mata tidak cepat lelah dan meminimalkan kesalahan input data.
+
+Apakah Anda ingin saya modifikasi kodenya agar warnanya hanya muncul di area tabel data saja, tidak sampai ke seluruh baris kosong?
